@@ -3,6 +3,7 @@ package simulation;
 import domain.AssemblyArea;
 import domain.CityMap;
 import domain.Incident;
+import domain.Resource;
 import domain.Road;
 import domain.SafetyStatus;
 import notification.LoggingObserver;
@@ -21,6 +22,7 @@ public class ConsoleApp {
     private final Router router;
     private final SafetySubject safety;
     private final IncidentService incidents;
+    private final List<Resource> resources;
     private final Scanner in;
     private int incidentCounter = 0;
 
@@ -29,10 +31,19 @@ public class ConsoleApp {
         this.router = new Router(new ShortestPathRouting());
         this.safety = new SafetySubject();
         this.incidents = new IncidentService();
+        this.resources = new ArrayList<>();
         this.in = new Scanner(System.in);
 
         safety.registerObserver(new LoggingObserver());
         safety.registerObserver(new ReroutingObserver(router, map));
+
+        // Seed initial resources
+        List<AssemblyArea> areas = new ArrayList<>(map.getAreas());
+        resources.add(new Resource("RES-001", "MedicalKit",   areas.get(0)));
+        resources.add(new Resource("RES-002", "FoodSupply",   areas.get(1)));
+        resources.add(new Resource("RES-003", "Tent",         areas.get(2)));
+        resources.add(new Resource("RES-004", "SearchTeam",   areas.get(3)));
+        resources.add(new Resource("RES-005", "WaterTanker",  areas.get(4)));
     }
 
     public void run() {
@@ -46,6 +57,7 @@ public class ConsoleApp {
                 case "2": requestRoute(); break;
                 case "3": changeSafety(); break;
                 case "4": viewStatus(); break;
+                case "5": manageResources(); break;
                 case "0": running = false; break;
                 default: System.out.println("Unknown option. Please enter a number from the menu.");
             }
@@ -60,6 +72,7 @@ public class ConsoleApp {
         System.out.println("2) Request a route");
         System.out.println("3) Mark an area unsafe/block the road");
         System.out.println("4) View map status");
+        System.out.println("5) Manage resources");
         System.out.println("0) Exit");
         System.out.print("Choose an option: ");
     }
@@ -153,6 +166,44 @@ public class ConsoleApp {
         System.out.println("ACCEPTED INCIDENTS(" + incidents.acceptedCount() + ") ----");
         for (Incident i : incidents.getAccepted()) {
             System.out.println("  " + i);
+        }
+        System.out.println("RESOURCES ----");
+        for (Resource r : resources) {
+            System.out.println("  " + r + " | available=" + r.isAvailable());
+        }
+    }
+
+    private void manageResources() {
+        System.out.println("RESOURCE MANAGEMENT:");
+        System.out.println("  1) View all resources");
+        System.out.println("  2) Assign resource to area");
+        System.out.print("Choose: ");
+        String choice = in.nextLine().trim();
+        if (choice.equals("1")) {
+            for (int i = 0; i < resources.size(); i++) {
+                Resource r = resources.get(i);
+                System.out.println("  " + (i + 1) + ") " + r + " | available=" + r.isAvailable());
+            }
+        } else if (choice.equals("2")) {
+            System.out.println("Select resource:");
+            for (int i = 0; i < resources.size(); i++) {
+                Resource r = resources.get(i);
+                System.out.println("  " + (i + 1) + ") " + r + " | available=" + r.isAvailable());
+            }
+            System.out.print("Enter number (or 0 to cancel): ");
+            int ri = readInt();
+            if (ri <= 0 || ri > resources.size()) { System.out.println("Cancelled."); return; }
+            Resource res = resources.get(ri - 1);
+
+            AssemblyArea target = pickArea("Assign to which area?");
+            if (target == null) return;
+
+            res.setLocation(target);
+            res.setAvailable(false);
+            System.out.println("[RESOURCE] " + res.getId() + " (" + res.getType()
+                    + ") dispatched to " + target.getId() + ".");
+        } else {
+            System.out.println("Cancelled.");
         }
     }
 

@@ -42,7 +42,7 @@ public class ShortestPathRouting implements RoutingStrategy {
     }
 
     protected boolean usable(Road road) {
-        return true; }
+        return !road.isBlocked(); }
 
     protected List<AssemblyArea> reconstruct(Map<AssemblyArea, AssemblyArea> prev,
                                              AssemblyArea from, AssemblyArea to,
@@ -56,7 +56,7 @@ public class ShortestPathRouting implements RoutingStrategy {
             if (at.equals(from)) break;
         }
         Collections.reverse(path);
-        if (path.isEmpty() || !path.getFirst().equals(from))
+        if (path.isEmpty() || !path.get(0).equals(from))
             return new ArrayList<>();
         return path;
     }
