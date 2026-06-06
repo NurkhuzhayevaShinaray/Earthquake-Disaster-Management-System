@@ -35,7 +35,7 @@ public class ConsoleApp {
     private int incidentCounter = 0;
 
     public ConsoleApp() {
-        // GAP 3: Factory Method — program to MapFactory abstraction
+        // Factory Method — program to MapFactory abstraction
         MapFactory      factory  = new CityMapFactory();
         this.map                 = factory.buildMap();
         this.router              = new Router(new ShortestPathRouting());
@@ -58,7 +58,7 @@ public class ConsoleApp {
         resources.add(new Resource("RES-004", "SearchTeam",  areas.get(3)));
         resources.add(new Resource("RES-005", "WaterTanker", areas.get(4)));
 
-        // GAP 4: Facade wraps all subsystems
+        //: Facade wraps all subsystems
         this.facade = new DisasterManagementFacade(map, router, safety, incidents, resources);
     }
 
@@ -106,11 +106,11 @@ public class ConsoleApp {
         if (type.isEmpty()) { System.out.println("Type cannot be empty. Cancelled."); return; }
 
         System.out.print("Severity (LOW / MEDIUM / HIGH / CRITICAL): ");
-        Severity severity = Severity.from(in.nextLine().trim()); // GAP 6
+        Severity severity = Severity.from(in.nextLine().trim());
 
         incidentCounter++;
         Incident incident = new Incident("I" + incidentCounter, area, type, severity, System.currentTimeMillis());
-        facade.reportIncident(incident); // GAP 4+5
+        facade.reportIncident(incident);
     }
 
     private void requestRoute() {
@@ -120,7 +120,7 @@ public class ConsoleApp {
         if (to == null) return;
 
         System.out.println("[ROUTE] Strategy: " + router.getStrategy().name());
-        List<AssemblyArea> route = facade.requestRoute(from, to); // GAP 4
+        List<AssemblyArea> route = facade.requestRoute(from, to);
         if (route.isEmpty()) {
             System.out.println("[ROUTE] No route available.");
             return;
@@ -167,7 +167,7 @@ public class ConsoleApp {
         for (AssemblyArea a : map.getAreas()) {
             System.out.println("  " + a.getId() + " " + a.getName()
                     + " | capacity=" + a.getCapacity()
-                    + " | occupancy=" + a.getCurrentOccupancy()  // GAP 2
+                    + " | occupancy=" + a.getCurrentOccupancy()
                     + " | status=" + a.getSafetyStatus());
         }
         System.out.println("ROADS");
@@ -217,7 +217,6 @@ public class ConsoleApp {
         }
     }
 
-    // ── Helpers ────────────────────────────────────────────────────────────────
 
     private void listResources() {
         for (int i = 0; i < resources.size(); i++) {

@@ -5,7 +5,7 @@ import domain.CityMap;
 import domain.Road;
 
 /**
- * GAP 3: Concrete Factory Method implementation.
+ * Concrete Factory Method implementation.
  *
  * Extends MapFactory and overrides createMap() to produce the
  * Istanbul post-earthquake grid. Additional city layouts can be added
